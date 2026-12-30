@@ -102,8 +102,8 @@ error.completionCapacity.required                                   = Tell us wh
 
 ## Confirmation
 page.reg.Confirmation.description                                   = Application submitted
-page.reg.Confirmation.your.limited                                  = (for the application to set up the company)
-page.reg.Confirmation.your.refnumber                                = (for the application to register for Corporation Tax)
+page.reg.Confirmation.your.limited                                  = Incorporation reference number:
+page.reg.Confirmation.your.refnumber                                = Corporation Tax reference number:
 page.reg.Confirmation.next-steps                                    = What happens next
 page.reg.Confirmation.next-steps.email                              = You’ll receive an email within 2 working days letting you know the outcome of your application
 page.reg.Confirmation.next-steps.certificate                        = If your application is successful, the second email will have the company’s registration number and Certificate of Incorporation.
@@ -113,10 +113,12 @@ page.reg.Confirmation.keep-safe.text                                = Keep the c
 page.reg.Confirmation.btn                                           = Your business registration overview
 page.reg.Confirmation.questionnaire.link                            = Give us feedback on this service
 page.reg.Confirmation.questionnaire.time                            = (survey takes about a minute).
-page.reg.Confirmation.next-steps.receive                            = If your application is successful, we’ll send you:
-page.reg.Confirmation.next-steps.point1                             = another email within 2 working days or 5 working days for a CIC letting you know the outcome of your application
-page.reg.Confirmation.next-steps.point2                             = a letter with instructions on how to access the company’s Corporation Tax online
-page.reg.Confirmation.next-steps.point3                             = another letter within 15 working days with the company’s Unique Taxpayer Reference (UTR)
+page.reg.Confirmation.email.sent                                    = We have sent you a confirmation email.
+page.reg.Confirmation.next-steps.intro                              = You’ve applied to set up a limited company and registered it for Corporation Tax.
+page.reg.Confirmation.next-steps.receive                            = We’ll send you another email within 2 working days, or 5 working days for a community interest company, letting you know the outcome of your application.
+page.reg.Confirmation.next-steps.send                               = If your application is successful we’ll send you:
+page.reg.Confirmation.next-steps.point1                             = a letter with instructions on how to access the company’s Corporation Tax online
+page.reg.Confirmation.next-steps.point2                             = another letter within 15 working days with the company’s Unique Taxpayer Reference (UTR)
 page.reg.Confirmation.application-refs                              = You’ve just applied to set up a limited company and register it for Corporation Tax. Your application reference numbers are:
 page.reg.Confirmation.email                                         = We will email these to you.
 
@@ -315,12 +317,12 @@ page.reg.incompleteReg.warning                                      = You were l
 page.reg.Dashboard.description                                      = Company registration overview
 page.reg.Dashboard.incorporation                                    = Incorporation
 page.reg.Dashboard.corporation                                      = Corporation Tax
-page.reg.Dashboard.status                                           = Status:
-page.reg.Dashboard.submissionDate                                   = Submission date:
-page.reg.Dashboard.ref                                              = Reference number:
-page.reg.Dashboard.paymentRef                                       = Payment reference:
-page.reg.Dashboard.crn                                              = Company registration number:
-page.reg.Dashboard.ctutr                                            = Unique Taxpayer Reference (UTR):
+page.reg.Dashboard.status                                           = Status
+page.reg.Dashboard.submissionDate                                   = Submission date
+page.reg.Dashboard.ref                                              = Reference number
+page.reg.Dashboard.paymentRef                                       = Payment reference
+page.reg.Dashboard.crn                                              = Company registration number
+page.reg.Dashboard.ctutr                                            = Unique Taxpayer Reference (UTR)
 
 page.reg.Dashboard.status.submitted                                 = Pending
 page.reg.Dashboard.status.pending                                   = Pending
