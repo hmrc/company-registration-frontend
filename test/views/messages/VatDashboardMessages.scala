@@ -34,7 +34,7 @@ object VatDashboardMessages extends Viewtils {
 
   object English extends Messages {
     override val dashboardHeading = "VAT"
-    override val vatStatusHeading = "Status:"
+    override val vatStatusHeading = "Status"
     override val registerForVATLink = "Register using another HMRC service (opens in new tab)"
     override val disclosureHeading = "Do you need to register for VAT?"
     override val disclosureP1 = "If a company doesn’t meet these criteria, you can register a company voluntarily if it sells or intends to sell VAT taxable goods or services."
@@ -46,7 +46,7 @@ object VatDashboardMessages extends Viewtils {
 
   object Welsh extends Messages {
     override val dashboardHeading = "TAW"
-    override val vatStatusHeading = "Statws:"
+    override val vatStatusHeading = "Statws"
     override val registerForVATLink = "Cofrestru gan ddefnyddio gwasanaeth CThEF arall. (cysylltiad yn agor tab newydd)"
     override val disclosureHeading = "Oes angen i chi gofrestru ar gyfer TAW?"
     override val disclosureP1 = "Os nad yw cwmni’n bodloni’r meini prawf hyn, gallwch gofrestru cwmni’n wirfoddol os yw’n gwerthu neu’n bwriadu gwerthu nwyddau neu wasanaethau trethadwy TAW."

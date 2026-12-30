@@ -15,15 +15,13 @@
  *@
 
 @import models.external.Statuses._
-@import uk.gov.hmrc.govukfrontend.views.html.components.GovukTable
-@import uk.gov.hmrc.govukfrontend.views.Aliases.Table
-@import uk.gov.hmrc.govukfrontend.views.Aliases.TableRow
-@import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
-@import uk.gov.hmrc.govukfrontend.views.viewmodels.table.HeadCell
-@import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+@import uk.gov.hmrc.govukfrontend.views.html.components.{GovukSummaryList, GovukButton}
+@import uk.gov.hmrc.govukfrontend.views.Aliases.{SummaryList, SummaryListRow, Key, Value, HtmlContent, Text}
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.button.Button
 
 @this(
-        govukTable : GovukTable,
+        govukSummaryList: GovukSummaryList,
+        govukButton: GovukButton,
         links: components.link
 )
 
@@ -31,51 +29,52 @@
 
 @notStartedText(id: String) = {
     <div class="govuk-!-margin-bottom-10">
-        @links(
-            dash.links.startURL,
-            id match {
-                case "payeRegUrl" => "page.reg.Dashboard.registerTextForPAYE"
-                case "vatRegUrl" => "page.reg.Dashboard.registerText"
-            },
-            Some(s"${prefixHtmlId}StatusText")
-        )
+        @id match {
+            case "payeRegUrl" => {
+                @govukButton(Button(
+                    href = Some(dash.links.startURL),
+                    content = Text(messages("page.reg.Dashboard.registerTextForPAYE")),
+                    attributes = Map("id" -> s"${prefixHtmlId}StatusText")
+            ))
+        }
+        case "vatRegUrl" => {
+                @links(
+                    dash.links.startURL,
+                    "page.reg.Dashboard.registerText",
+                    Some(s"${prefixHtmlId}StatusText")
+                )
+            }
+        }
     </div>
 }
 
-@renderStatusTable = {
+@renderStatusSummaryList = {
+    @govukSummaryList(SummaryList(
+        rows = Seq(
+            SummaryListRow(
+                key = Key(content = HtmlContent(messages("page.reg.Dashboard.status"))),
+                value = Value(content = HtmlContent(
+                    s"""<span id="${prefixHtmlId}StatusText">${dash.status match {
+                                            case NOT_ELIGIBLE => Messages("page.reg.Dashboard.PAYE.notEligible")
+                                            case "draft" | "locked" => Messages("page.reg.Dashboard.status.incomplete")
+                                            case "held" => Messages("page.reg.Dashboard.status.pending")
+                                            case "submitted" => Messages("page.reg.Dashboard.status.submitted")
+                                            case "acknowledged" => Messages("page.reg.Dashboard.status.acknowledged")
+                                            case "invalid" => Messages("page.reg.Dashboard.status.incomplete")
+                                            case "rejected" => Messages("page.reg.Dashboard.status.rejected")
+                                            case NOT_ENABLED => ""
+                                            case UNAVAILABLE => Messages("page.reg.Dashboard.status.unavailable")
+                                        }}</span>"""
+                ))
+            )
+        ),
+            classes = "govuk-!-margin-0"
+        ))
+    }
 
-    @govukTable(Table(
-        head = Some(Seq(
-            HeadCell(
-                content = HtmlContent(messages("page.reg.Dashboard.status")),
-                classes = "govuk-!-width-one-half"
-            ),
-            HeadCell(
-                content = HtmlContent(
-                    dash.status match {
-                        case NOT_ELIGIBLE => Messages("page.reg.Dashboard.PAYE.notEligible")
-                        case "draft" | "locked" => Messages("page.reg.Dashboard.status.incomplete")
-                        case "held" => Messages("page.reg.Dashboard.status.pending")
-                        case "submitted" => Messages("page.reg.Dashboard.status.submitted")
-                        case "acknowledged" => Messages("page.reg.Dashboard.status.acknowledged")
-                        case "invalid" => Messages("page.reg.Dashboard.status.incomplete")
-                        case "rejected" => Messages("page.reg.Dashboard.status.rejected")
-                        case NOT_ENABLED => ""
-                        case UNAVAILABLE => Messages("page.reg.Dashboard.status.unavailable")
-                    }
-                ),
-                classes = "govuk-!-width-one-half",
-                attributes = Map("id" -> s"${prefixHtmlId}StatusText"))
-        )),
-        captionClasses = "govuk-table__caption--m",
-        firstCellIsHeader = false,
-        classes = "govuk-!-margin-0"
-    ))
-}
-
-@{
+    @{
     dash.status match {
-        case NOT_STARTED => notStartedText(s"${prefixHtmlId}RegUrl")
-        case _ => renderStatusTable
+    case NOT_STARTED => notStartedText(s"${prefixHtmlId}RegUrl")
+    case _ => renderStatusSummaryList
     }
 }

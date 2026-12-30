@@ -14,19 +14,16 @@
  * limitations under the License.
  *@
 
-@import uk.gov.hmrc.govukfrontend.views.html.components.GovukTable
-@import uk.gov.hmrc.govukfrontend.views.Aliases.Table
-@import uk.gov.hmrc.govukfrontend.views.Aliases.TableRow
-@import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+@import uk.gov.hmrc.govukfrontend.views.html.components.{GovukSummaryList, GovukButton}
+@import uk.gov.hmrc.govukfrontend.views.Aliases.{SummaryList, SummaryListRow, Key, Value, HtmlContent, Text}
+@import uk.gov.hmrc.govukfrontend.views.viewmodels.button.Button
 @import models.external.Statuses._
 @import uk.gov.hmrc.play.language.LanguageUtils
 @import java.time._
 @import java.time.format.DateTimeFormatter
 
-@import uk.gov.hmrc.govukfrontend.views.Aliases.Text
-@import uk.gov.hmrc.govukfrontend.views.viewmodels.table.HeadCell
-
-@this(govukTable: GovukTable,
+@this(govukSummaryList: GovukSummaryList,
+        govukButton: GovukButton,
         link: components.link,
         utils: LanguageUtils,
         p: components.p)
@@ -50,90 +47,61 @@
 }
 
 @inProgressActions = {
-@govukTable(Table(
-    rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.whatYouCanDo")), classes = "govuk-!-width-one-half"),
-            TableRow(content = HtmlContent(links), classes = "govuk-!-width-one-half"),
-        )
-    ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false
-))
+    @if(prefixHtmlId == "paye") {
+        <div class="govuk-button-group govuk-!-margin-top-4">
+            @govukButton(Button(
+                href = Some(dash.links.startURL),
+                content = Text(messages("page.reg.Dashboard.actions.continueRegistrationLink")),
+                attributes = Map("id" -> s"${prefixHtmlId}ContinueButton")
+            ))
+            @if(dash.links.cancelURL.isDefined) {
+                @link(
+                    dash.links.cancelURL.get,
+                    messages("page.reg.Dashboard.actions.cancelRegistrationLink"),
+                    isExternal = false
+                )
+            }
+        </div>
+    } else {
+        @govukSummaryList(SummaryList(
+            rows = Seq(
+                SummaryListRow(
+                    key = Key(content = Text(messages("page.reg.Dashboard.whatYouCanDo"))),
+                    value = Value(content = HtmlContent(links))
+                )
+            )
+        ))
+    }
 }
 
 @submittedDetails = {
-@govukTable(Table(
-    head = Some(Seq(
-        HeadCell(
-            content = Text(""),
-            classes = "govuk-!-width-one-half"
-        ),
-        HeadCell(
-            content = Text(""),
-            classes = "govuk-!-width-one-half"
-        ),
-    )),
+@govukSummaryList(SummaryList(
     rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.submissionDate")), classes = "govuk-!-width-one-half"),
-            TableRow(content = HtmlContent(
-                utils.Dates.formatDate(LocalDate.parse(dash.ackRef.get, DateTimeFormatter.ofPattern("dd MMMM yyyy")))
-            ),
+        SummaryListRow(
+                key = Key(content = Text(messages("page.reg.Dashboard.submissionDate"))),
+                value = Value(content = HtmlContent(
+                    utils.Dates.formatDate(LocalDate.parse(dash.ackRef.get, DateTimeFormatter.ofPattern("dd MMMM yyyy")))
+                ))
             )
-        ),
-    ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false
+        )
 ))
 }
 
 @heldDetails = {
-@govukTable(Table(
-    head = Some(Seq(
-        HeadCell(
-            content = Text(""),
-            classes = "govuk-!-width-one-half"
-        ),
-        HeadCell(
-            content = Text(""),
-            classes = "govuk-!-width-one-half"
-        ),
-    )),
+@govukSummaryList(SummaryList(
     rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.ref"))),
-            TableRow(content = Text(dash.ackRef.get), attributes = Map("id" -> "incorpSubmissionDate"))
-        ),
-    ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false
+        SummaryListRow(
+            key = Key(content = Text(messages("page.reg.Dashboard.ref"))),
+            value = Value(content = HtmlContent(s"""<span id="incorpSubmissionDate">${dash.ackRef.get}</span>"""))
+        )
+    )
 ))
 }
 
 @rejectedActions = {
-@govukTable(Table(
-    head = Some(Seq(
-        HeadCell(
-            content = Text(""),
-            classes = "govuk-!-width-one-half"
-        ),
-        HeadCell(
-            content = Text(""),
-            classes = "govuk-!-width-one-half"
-        ),
-    )),
-    rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.whatYouCanDo"))),
-            TableRow(content = HtmlContent(
-                link(dash.links.restartURL.get, messages("page.reg.Dashboard.actions.unsuccessfulLink"))
-            ), attributes = Map("id" -> "incorpSubmissionDate"))
-        ),
-    ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false
-))
+    @p {
+        @link(dash.links.restartURL.get, messages("page.reg.Dashboard.actions.unsuccessfulLink"))
+    }
 }
 
 @if(dash.status != NOT_STARTED) {

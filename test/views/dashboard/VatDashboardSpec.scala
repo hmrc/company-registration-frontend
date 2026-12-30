@@ -62,7 +62,8 @@ class VatDashboardSpec extends SCRSSpec with GuiceOneAppPerSuite with AuthBuilde
 
   object Selectors {
     val dashboardHeading = "h2"
-    def tableHeading(n: Int) = s"thead th:nth-of-type($n)"
+    val summaryListKey = ".govuk-summary-list__key"
+    val summaryListValue = ".govuk-summary-list__value"
     val disclosureHeading = "details summary span"
     def disclosureP(n: Int) = s"details p:nth-of-type($n)"
     def disclosureBullet(n: Int) = s"details li:nth-of-type($n)"
@@ -84,8 +85,8 @@ class VatDashboardSpec extends SCRSSpec with GuiceOneAppPerSuite with AuthBuilde
 
           behave like pageWithExpectedMessages(Seq(
             Selectors.dashboardHeading -> expectedContent.dashboardHeading,
-            Selectors.tableHeading(1) -> expectedContent.vatStatusHeading,
-            Selectors.tableHeading(2) -> expectedContent.registerForVATLink,
+            Selectors.summaryListKey -> expectedContent.vatStatusHeading,
+            Selectors.summaryListValue -> expectedContent.registerForVATLink,
             Selectors.disclosureHeading -> expectedContent.disclosureHeading,
             Selectors.disclosureP(1) -> expectedContent.disclosureP1,
             Selectors.disclosureBullet(1) -> expectedContent.disclosureBullet1(vatThreshold),

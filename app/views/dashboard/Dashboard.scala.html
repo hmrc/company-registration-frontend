@@ -15,14 +15,10 @@
  *@
 
 @import views.html.dashboard._
-@import uk.gov.hmrc.govukfrontend.views.html.components.GovukTable
-@import uk.gov.hmrc.govukfrontend.views.Aliases.Table
-@import uk.gov.hmrc.govukfrontend.views.Aliases.TableRow
-@import uk.gov.hmrc.govukfrontend.views.Aliases.Text
+@import uk.gov.hmrc.govukfrontend.views.html.components.GovukSummaryList
+@import uk.gov.hmrc.govukfrontend.views.Aliases.{SummaryList, SummaryListRow, Key, Value, Text, HtmlContent}
 @import play.twirl.api.HtmlFormat
 @import scala.collection.immutable.Seq
-@import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
-@import uk.gov.hmrc.govukfrontend.views.Aliases.HeadCell
 @import views.ViewUtils._
 @import uk.gov.hmrc.play.language.LanguageUtils
 @import java.time._
@@ -35,7 +31,7 @@
         h2: components.h2,
         p: components.p,
         headingWithCaption: components.headingWithCaption,
-        govukTable : GovukTable,
+        govukSummaryList: GovukSummaryList,
         registrationActions: displayRegistrationActions,
         registrationStatus: displayRegistrationStatus,
         bullets: components.bullets,
@@ -112,44 +108,38 @@
 }
 
 @PAYERef = {
-@govukTable(Table(
+@govukSummaryList(SummaryList(
     rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.ref"))),
-            TableRow(content = HtmlContent(dash.payeDash.ackRef.fold("NONE")(ref => ref)), attributes = Map("id" -> "PAYERef")),
-        ),
-    ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false
+        SummaryListRow(
+            key = Key(content = Text(messages("page.reg.Dashboard.ref"))),
+            value = Value(content = HtmlContent(s"""<span id="PAYERef">${dash.payeDash.ackRef.fold("NONE")(ref => ref)}</span>"""))
+        )
+    )
 ))
 }
 
 @PAYEDate = {
-@govukTable(Table(
+@govukSummaryList(SummaryList(
     rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.submissionDate")), classes = "govuk-!-width-one-half"),
-            TableRow(content = HtmlContent(
-                utils.Dates.formatDate(LocalDate.parse(dash.payeDash.lastUpdate.fold("NONE")(ref => ref), DateTimeFormatter.ofPattern("dd MMMM yyyy")))),
-                attributes = Map("id" -> "PAYEDate"), classes = "govuk-!-width-one-half"),
-        ),
+        SummaryListRow(
+            key = Key(content = Text(messages("page.reg.Dashboard.submissionDate"))),
+            value = Value(content = HtmlContent(
+                s"""<span id="PAYEDate">${utils.Dates.formatDate(LocalDate.parse(dash.payeDash.lastUpdate.fold("NONE")(ref => ref), DateTimeFormatter.ofPattern("dd MMMM yyyy")))}</span>"""
+            ))
+        )
     ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false,
     classes = "govuk-!-margin-0"
 ))
 }
 
 @PAYEPending = {
-@govukTable(Table(
+@govukSummaryList(SummaryList(
     rows = Seq(
-        Seq(
-            TableRow(content = Text(messages("page.reg.Dashboard.ref")), classes = "govuk-!-width-one-half"),
-            TableRow(content = HtmlContent(dash.payeDash.ackRef.fold("NONE")(ref => ref)), classes = "govuk-!-width-one-half", attributes = Map("id" -> "PAYERef")),
-        ),
-    ),
-    captionClasses = "govuk-table__caption--m",
-    firstCellIsHeader = false
+        SummaryListRow(
+            key = Key(content = Text(messages("page.reg.Dashboard.ref"))),
+            value = Value(content = HtmlContent(s"""<span id="PAYERef">${dash.payeDash.ackRef.fold("NONE")(ref => ref)}</span>"""))
+        )
+    )
 ))
 
     @p{
@@ -196,114 +186,87 @@
 
     @headingWithCaption(messages("page.reg.Dashboard.description"), dash.companyName)
 
-            @if(dash.incDash.status == "held" || dash.incDash.status == "locked") {
-                @govukTable(Table(
-                    rows = Seq(
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.submissionDate"))),
-                            TableRow(content = Text(dash.incDash.submissionDate match {
-                                case Some(value) => utils.Dates.formatDate(LocalDate.parse(value, DateTimeFormatter.ofPattern("dd MMMM yyyy")))
-                                case None => ""
-                            }), attributes = Map("id" -> "incorpSubmissionDate"))
-                        ),
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.ref"))),
-                            TableRow(content = Text(dash.incDash.transId match {
-                                case Some(value) => value
-                                case None => ""
-                            }), attributes = Map("id" -> "incorpTransID" ))
-                        ),
-                                Seq(
-                                TableRow(
-                                    content = Text(messages("page.reg.Dashboard.paymentRef"))
-                                ),
-                                TableRow(
-                                    content = Text(dash.incDash.paymentRef match {
-                                        case Some(value) => value
-                                        case None => ""
-                                    }) , attributes = Map("id" -> "incorpPaymentReference")
-                                )
-                        )
-                    ),
-                    head = Some(Seq(
-                        HeadCell(
-                            content = Text(messages("page.reg.Dashboard.status")),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                        HeadCell(
-                            content = HtmlContent(incorpStatus), attributes = Map("id" -> "incorpStatusText"),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                    )),
-                    caption = Some(messages("page.reg.Dashboard.incorporation")),
-                    captionClasses = "govuk-table__caption--m",
-                    firstCellIsHeader = false
-                ))
+        @h2(messages("page.reg.Dashboard.incorporation"))
 
-                @p{
-                    <span id="incorpSubmittedText">
-                    @messages("page.reg.Dashboard.incSubmittedLineOne")
-                    </span>
-                }
-            } else {
-                @govukTable(Table(
-                    rows = Seq(
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.crn"))),
-                            TableRow(content = Text(dash.incDash.crn match {
-                                case Some(value) => value
-                                case None => ""
-                            }), attributes = Map("id" -> "crn"))
-                        )
+        @if(dash.incDash.status == "held" || dash.incDash.status == "locked") {
+            @govukSummaryList(SummaryList(
+                rows = Seq(
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.status"))),
+                        value = Value(content = HtmlContent(s"""<span id="incorpStatusText">$incorpStatus</span>"""))
                     ),
-                    head = Some(Seq(
-                        HeadCell(
-                            content = Text(messages("page.reg.Dashboard.status")),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                        HeadCell(
-                            content = HtmlContent(incorpStatus), attributes = Map("id" -> "incorpStatusText"),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                    )),
-                    captionClasses = "govuk-table__caption--m",
-                    firstCellIsHeader = false
-                ))
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.submissionDate"))),
+                        value = Value(content = HtmlContent(s"""<span id="incorpSubmissionDate">${dash.incDash.submissionDate match {
+                                                    case Some(value) => utils.Dates.formatDate(LocalDate.parse(value, DateTimeFormatter.ofPattern("dd MMMM yyyy")))
+                                                    case None => ""
+                                                }}</span>"""))
+                    ),
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.ref"))),
+                        value = Value(content = HtmlContent(s"""<span id="incorpTransID">${dash.incDash.transId match {
+                                                    case Some(value) => value
+                                                    case None => ""
+                                                }}</span>"""))
+                    ),
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.paymentRef"))),
+                        value = Value(content = HtmlContent(s"""<span id="incorpPaymentReference">${dash.incDash.paymentRef match {
+                                                    case Some(value) => value
+                                                    case None => ""
+                                                }}</span>"""))
+                    )
+            )
+        ))
 
-                @p{
-                    <span id="incorpRegisteredText">
-                        @messages("page.reg.Dashboard.incChangeDetailsPrefix")
-                        @link(cohoSignIn, messages("page.reg.Dashboard.incChangeDetailsLinkText"), isExternal = true)
-                    </span>
-                }
+        @p{
+            <span id="incorpSubmittedText">
+                @messages("page.reg.Dashboard.incSubmittedLineOne")
+            </span>
+        }
+        } else {
+            @govukSummaryList(SummaryList(
+                rows = Seq(
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.status"))),
+                        value = Value(content = HtmlContent(s"""<span id="incorpStatusText">$incorpStatus</span>"""))
+                    ),
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.crn"))),
+                        value = Value(content = HtmlContent(s"""<span id="crn">${dash.incDash.crn match {
+                                                    case Some(value) => value
+                                                    case None => ""
+                                                }}</span>"""))
+                    )
+                )
+            ))
+
+            @p{
+                <span id="incorpRegisteredText">
+                    @messages("page.reg.Dashboard.incChangeDetailsPrefix")
+                    @link(cohoSignIn, messages("page.reg.Dashboard.incChangeDetailsLinkText"), isExternal = true)
+                </span>
+            }
         }
 
             @h2(messages("page.reg.Dashboard.corporation"))
             <!--Corporation Block-->
 
             @if(dash.incDash.status == "held" || dash.incDash.status == "locked") {
-                @govukTable(Table(
-                    head = Some(Seq(
-                        HeadCell(
-                            content = Text(messages("page.reg.Dashboard.status")),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                        HeadCell(
-                            content = HtmlContent(ctStatus), attributes = Map("id"->"ctStatusText"),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                    )),
+                @govukSummaryList(SummaryList(
                     rows = Seq(
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.ref"))),
-                            TableRow(content = Text(dash.incDash.ackRef match {
-                                case Some(value) => value
-                                case None => ""
-                            }), attributes = Map("id" -> "ackRef"))
+                        SummaryListRow(
+                            key = Key(content = Text(messages("page.reg.Dashboard.status"))),
+                            value = Value(content = HtmlContent(s"""<span id="ctStatusText">$ctStatus</span>"""))
                         ),
-                    ),
-                    captionClasses = "govuk-table__caption--m",
-                    firstCellIsHeader = false
+                        SummaryListRow(
+                            key = Key(content = Text(messages("page.reg.Dashboard.ref"))),
+                            value = Value(content = HtmlContent(s"""<span id="ackRef">${dash.incDash.ackRef match {
+                                                        case Some(value) => value
+                                                        case None => ""
+                                                    }}</span>"""))
+                        )
+                    )
                 ))
 
                 @p {
@@ -314,61 +277,47 @@
             }
 
             @if(dash.incDash.status == "submitted") {
-                @govukTable(Table(
-                    head = Some(Seq(
-                        HeadCell(
-                            content = Text(messages("page.reg.Dashboard.status")),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                        HeadCell(
-                            content = HtmlContent(ctStatus), attributes = Map("id"->"ctStatusText"),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                    )),
-                    rows = Seq(
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.submissionDate"))),
-                            TableRow(content = Text(dash.incDash.ctSubmissionDate match {
-                                case Some(value) => utils.Dates.formatDate(LocalDate.parse(value, DateTimeFormatter.ofPattern("dd MMMM yyyy")))
-                                case None => ""
-                            }))
-                        ),
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.ref"))),
-                            TableRow(content = Text(dash.incDash.ackRef match {
-                                case Some(value) => value
-                                case None => ""
-                            }), attributes = Map("id" -> "submittedAckRef"))
-                        ),
+                @govukSummaryList(SummaryList(
+                rows = Seq(
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.status"))),
+                        value = Value(content = HtmlContent(s"""<span id="ctStatusText">$ctStatus</span>"""))
                     ),
-                    captionClasses = "govuk-table__caption--m",
-                    firstCellIsHeader = false
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.submissionDate"))),
+                        value = Value(content = Text(dash.incDash.ctSubmissionDate match {
+                            case Some(value) => utils.Dates.formatDate(LocalDate.parse(value, DateTimeFormatter.ofPattern("dd MMMM yyyy")))
+                            case None => ""
+                        }))
+                    ),
+                    SummaryListRow(
+                        key = Key(content = Text(messages("page.reg.Dashboard.ref"))),
+                        value = Value(content = HtmlContent(s"""<span id="submittedAckRef">${dash.incDash.ackRef match {
+                            case Some(value) => value
+                            case None => ""
+                        }}</span>"""))
+                        )
+                    )
                 ))
                 @p {
                     <span id="CTifSuccess">
-                    @Messages("page.reg.Dashboard.CTSubmittedLineOne")
-                    </span>
+                        @Messages("page.reg.Dashboard.CTSubmittedLineOne")
+                   </span>
                     @bullets(
-                     messages("page.reg.Dashboard.CTSubmittedLineTwo"),
-                     messages("page.reg.Dashboard.CTSubmittedLineThree")
+                        messages("page.reg.Dashboard.CTSubmittedLineTwo"),
+                        messages("page.reg.Dashboard.CTSubmittedLineThree")
                     )
                 }
             }
 
             @if(dash.incDash.status == "acknowledged" && dash.incDash.ctutr.isEmpty) {
-                @govukTable(Table(
-                    head = Some(Seq(
-                        HeadCell(
-                            content = Text(messages("page.reg.Dashboard.status")),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                        HeadCell(
-                            content = HtmlContent(ctStatus), attributes = Map("id"->"ctStatusText"),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                    )),
-                    captionClasses = "govuk-table__caption--m",
-                    firstCellIsHeader = false
+                @govukSummaryList(SummaryList(
+                    rows = Seq(
+                        SummaryListRow(
+                            key = Key(content = Text(messages("page.reg.Dashboard.status"))),
+                            value = Value(content = HtmlContent(s"""<span id="ctStatusText">$ctStatus</span>"""))
+                        )
+                    )
                 ))
 
                 @p {
@@ -379,28 +328,20 @@
             }
 
             @if(dash.incDash.status == "acknowledged" && dash.incDash.ctutr.isDefined) {
-                @govukTable(Table(
-                    head = Some(Seq(
-                        HeadCell(
-                            content = Text(messages("page.reg.Dashboard.status")),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                        HeadCell(
-                            content = HtmlContent(ctStatus), attributes = Map("id"->"ctStatusText"),
-                            classes = "govuk-!-width-one-half"
-                        ),
-                    )),
+                @govukSummaryList(SummaryList(
                     rows = Seq(
-                        Seq(
-                            TableRow(content = Text(messages("page.reg.Dashboard.ctutr"))),
-                            TableRow(content = HtmlContent(dash.incDash.ctutr match {
+                        SummaryListRow(
+                            key = Key(content = Text(messages("page.reg.Dashboard.status"))),
+                            value = Value(content = HtmlContent(s"""<span id="ctStatusText">$ctStatus</span>"""))
+                        ),
+                        SummaryListRow(
+                            key = Key(content = Text(messages("page.reg.Dashboard.ctutr"))),
+                            value = Value(content = HtmlContent(s"""<span id="ctutrText">${dash.incDash.ctutr match {
                                 case Some(value) => value
                                 case None => ""
-                            }), attributes = Map("id"-> "ctutrText"))
-                        ),
-                    ),
-                    captionClasses = "govuk-table__caption--m",
-                    firstCellIsHeader = false
+                            }}</span>"""))
+                        )
+                    )
                 ))
             }
 
